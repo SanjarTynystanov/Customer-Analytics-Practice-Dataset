@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Segmentation Pro - Mall Customers Enhanced</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --secondary: #3498db;
+            --success: #27ae60;
+            --danger: #e74c3c;
+            --warning: #f39c12;
+            --dark: #1a1a2e;
+            --light: #ecf0f1;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+
+        .navbar {
+            background: rgba(44, 62, 80, 0.98);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            padding: 1rem 0;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .navbar-brand {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: white !important;
+        }
+
+        .navbar-brand i {
+            margin-right: 10px;
+            color: #3498db;
+        }
+
+        .card {
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            margin-bottom: 25px;
+            background: white;
+            transition: transform 0.3s ease;
+        }
+
+        .card-header {
+            background: var(--primary);
+            color: white;
+            border-radius: 15px 15px 0 0 !important;
+            padding: 15px 20px;
+            font-weight: 600;
+            border: none;
+        }
+
+        .card-header i {
+            margin-right: 10px;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--secondary);
+        }
+
+        .stat-explanation {
+            font-size: 0.7rem;
+            color: #6c757d;
+            margin-top: 5px;
+            cursor: help;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        .form-label {
+            font-weight: 600;
+            color: var(--dark);
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .form-label i {
+            color: var(--secondary);
+            width: 20px;
+        }
+
+        .form-control, .form-select {
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 12px 15px;
+            transition: all 0.3s ease;
+        }
+
+        .form-control:focus, .form-select:focus {
+            border-color: var(--secondary);
+            box-shadow: 0 0 0 0.2rem rgba(52, 152, 219, 0.25);
+        }
+
+        .form-control.is-invalid {
+            border-color: var(--danger);
+        }
+
+        .invalid-feedback {
+            font-size: 0.85rem;
+            margin-top: 5px;
+        }
+
+        .tooltip-icon {
+            color: var(--secondary);
+            cursor: help;
+            font-size: 0.9rem;
+            transition: all 0.2s ease;
+        }
+
+        .tooltip-icon:hover {
+            transform: scale(1.1);
+        }
+
+        .tax-calculator {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 15px;
+            padding: 20px;
+            margin-top: 20px;
+            color: white;
+        }
+
+        .tax-result {
+            background: rgba(255,255,255,0.2);
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 15px;
+        }
+
+        .btn-predict {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            border: none;
+            padding: 14px 40px;
+            border-radius: 50px;
+            font-weight: bold;
+            font-size: 1.1rem;
+            transition: all 0.3s ease;
+            width: 100%;
+        }
+
+        .btn-predict:hover {
+            transform: scale(1.02);
+            box-shadow: 0 5px 15px rgba(52, 152, 219, 0.4);
+        }
+
+        .result-card {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            border-radius: 15px;
+            padding: 25px;
+            animation: slideIn 0.5s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .cluster-badge {
+            display: inline-block;
+            padding: 12px 25px;
+            border-radius: 50px;
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+
+        .progress-custom {
+            height: 8px;
+            border-radius: 4px;
+            background: rgba(255,255,255,0.3);
+            margin: 10px 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            border-radius: 4px;
+            transition: width 1s ease;
+        }
+
+        .info-box {
+            background: #e8f4f8;
+            border-left: 4px solid var(--secondary);
+            padding: 12px;
+            border-radius: 8px;
+            margin-top: 10px;
+        }
+
+        footer {
+            background: var(--primary);
+            color: white;
+            padding: 30px;
+            text-align: center;
+            margin-top: 50px;
+        }
+
+        @media (max-width: 768px) {
+            .stat-number {
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <span class="navbar-brand">
+                <i class="fas fa-chart-line"></i>
+                Customer Segmentation Pro
+            </span>
+            <div>
+                <span class="badge bg-info"><i class="fas fa-robot"></i> K-Means Clustering</span>
+                <span class="badge bg-success ms-2"><i class="fas fa-chart-pie"></i> 5 Customer Segments</span>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        <!-- Statistics with Explanations -->
+        <div class="row mb-4">
+            <div class="col-md-3 col-6 mb-3">
+                <div class="stat-card">
+                    <i class="fas fa-users fa-2x" style="color: #3498db;"></i>
+                    <div class="stat-number">200</div>
+                    <small>Customers in Database</small>
+                    <div class="stat-explanation" title="Total number of customers used to train the model">📊 Training dataset size</div>
+                </div>
+            </div>
+            <div class="col-md-3 col-6 mb-3">
+                <div class="stat-card">
+                    <i class="fas fa-chart-bar fa-2x" style="color: #27ae60;"></i>
+                    <div class="stat-number">7</div>
+                    <small>Features Analyzed</small>
+                    <div class="stat-explanation" title="Age, Income, Spending Score, Savings, Credit Score, Loyalty Years, Gender">🔍 Age, Income, Spending, Savings, Credit, Loyalty, Gender</div>
+                </div>
+            </div>
+            <div class="col-md-3 col-6 mb-3">
+                <div class="stat-card">
+                    <i class="fas fa-layer-group fa-2x" style="color: #f39c12;"></i>
+                    <div class="stat-number">5</div>
+                    <small>Customer Segments</small>
+                    <div class="stat-explanation" title="Determined by Elbow Method">🎯 Optimal clusters found via Elbow Method</div>
+                </div>
+            </div>
+            <div class="col-md-3 col-6 mb-3">
+                <div class="stat-card">
+                    <i class="fas fa-percent fa-2x" style="color: #e74c3c;"></i>
+                    <div class="stat-number">0.55</div>
+                    <small>Silhouette Score</small>
+                    <div class="stat-explanation" title="Measures cluster quality (-1 to 1). 0.55 indicates good separation">📈 Model quality metric (0.55 = Good)</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="row">
+            <!-- Left Column - Input Form -->
+            <div class="col-lg-7">
+                <div class="card">
+                    <div class="card-header">
+                        <i class="fas fa-user-plus"></i> Customer Analysis
+                    </div>
+                    <div class="card-body">
+                        <form id="predictionForm">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label class="form-label">
+                                            <i class="fas fa-venus-mars"></i> Gender
+                                            <i class="fas fa-question-circle tooltip-icon" data-bs-toggle="tooltip" title="Affects purchasing preferences and product choices"></i>
+                                        </label>
+                                        <select name="gender" class="form-control" required>
+                                            <option value="Male">👨 Male</option>
+                                            <option value="Female">👩 Female</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label class="form-label">
+                                            <i class="fas fa-calendar-alt"></i> Age
+                                            <i class="fas fa-question-circle tooltip-icon" data-bs-toggle="tooltip" title="18-100 years. Younger customers tend to spend more actively"></i>
+                                        </label>
+                                        <input type="number" name="age" class="form-control" required
+                                               placeholder="18-100" min="18" max="100" id="age">
+                                        <div class="invalid-feedback" id="ageError"></div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label class="form-label">
+                                            <i class="fas fa-money-bill-wave"></i> Annual Income (USD)
+                                            <i class="fas fa-question-circle tooltip-icon" data-bs-toggle="tooltip" title="Enter income BEFORE taxes in thousands of USD (k$). Range: 15-200 k$"></i>
+                                        </label>
+                                        <input type="number" name="annual_income" class="form-control" required
+                                               placeholder="15-200 k$" id="grossIncome">
+                                        <div class="invalid-feedback" id="incomeError"></div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label class="form-label">
+                                            <i class="fas fa-coins"></i> Net Income (After Tax)
+                                            <i class="fas fa-question-circle tooltip-icon" data-bs-toggle="tooltip" title="Automatically calculated based on your tax rate"></i>
+                                        </label>
+                                        <input type="text" class="form-control" id="netIncome" readonly style="background: #f8f9fa;">
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label class="form-label">
+                                            <i class="fas fa-shopping-cart"></i> Spending Score
+                                            <i class="fas fa-question-circle tooltip-icon" data-bs-toggle="tooltip" title="1-100. Higher score = more frequent/impulsive purchases"></i>
+                                        </label>
+                                        <input type="number" name="spending_score" class="form-control" required
+                                               placeholder="1-100" min="1" max="100" id="spending">
+                                        <div class="invalid-feedback" id="spendingError"></div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label class="form-label">
+                                            <i class="fas fa-piggy-bank"></i> Estimated Savings
+                                            <i class="fas fa-question-circle tooltip-icon" data-bs-toggle="tooltip" title="Total savings/investments in thousands of USD (k$)"></i>
+                                        </label>
+                                        <input type="number" name="estimated_savings" class="form-control" required
+                                               placeholder="0-150 k$" id="savings">
+                                        <div class="invalid-feedback" id="savingsError"></div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label class="form-label">
+                                            <i class="fas fa-chart-line"></i> Credit Score
+                                            <i class="fas fa-question-circle tooltip-icon" data-bs-toggle="tooltip" title="300-850. Higher score indicates better financial reliability"></i>
+                                        </label>
+                                        <input type="number" name="credit_score" class="form-control" required
+                                               placeholder="300-850" min="300" max="850" id="credit">
+                                        <div class="invalid-feedback" id="creditError"></div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label class="form-label">
+                                            <i class="fas fa-heart"></i> Loyalty Years
+                                            <i class="fas fa-question-circle tooltip-icon" data-bs-toggle="tooltip" title="How many years has the customer been with the company"></i>
+                                        </label>
+                                        <input type="number" name="loyalty_years" class="form-control" required
+                                               placeholder="0-15 years" id="loyalty">
+                                        <div class="invalid-feedback" id="loyaltyError"></div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Tax Calculator -->
+                            <div class="tax-calculator">
+                                <h6><i class="fas fa-calculator"></i> Tax Calculator (USD)</h6>
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <small>Tax Rate:</small>
+                                        <select id="taxRate" class="form-control form-control-sm mt-1">
+                                            <option value="0">0% - No tax</option>
+                                            <option value="10">10% - Low income bracket</option>
+                                            <option value="13">13% - Standard rate</option>
+                                            <option value="15">15% - High income bracket</option>
+                                            <option value="20">20% - Top bracket</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="tax-result">
+                                            <small>💰 Net Income: <strong id="netDisplay">0</strong> k$</small>
+                                            <div class="progress-custom">
+                                                <div class="progress-fill" id="taxProgress" style="width: 0%; background: #f39c12;"></div>
+                                            </div>
+                                            <small>Tax Amount: <span id="taxAmount">0</span> k$</small>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="info-box">
+                                <small><i class="fas fa-info-circle"></i> <strong>How it works:</strong> K-Means Clustering analyzes 7 features to find which of the 5 customer segments best matches this profile.</small>
+                            </div>
+
+                            <div class="text-center mt-4">
+                                <button type="submit" class="btn-predict">
+                                    <i class="fas fa-chart-line"></i> Analyze Customer
+                                </button>
+                            </div>
+                        </form>
+
+                        <div id="result" class="mt-4" style="display: none;"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column - Visualization -->
+            <div class="col-lg-5">
+                <div class="card">
+                    <div class="card-header">
+                        <i class="fas fa-chart-pie"></i> Customer Position Map
+                    </div>
+                    <div class="card-body text-center">
+                        <canvas id="radarChart" width="400" height="400"></canvas>
+                        <p class="text-muted mt-2">
+                            <small><i class="fas fa-chart-line"></i> This radar chart shows similarity to each segment (closer to edge = more similar)</small>
+                        </p>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <i class="fas fa-info-circle"></i> About the 5 Segments
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-12 mb-2">
+                                <div class="alert alert-danger" style="border-left: 4px solid #FF6B6B;">
+                                    <strong>💰 Cluster 0 - Budget Conscious</strong><br>
+                                    <small>Low spender, moderate income. Prefers discounts and value deals.</small>
+                                </div>
+                            </div>
+                            <div class="col-12 mb-2">
+                                <div class="alert alert-info" style="border-left: 4px solid #4ECDC4;">
+                                    <strong>⭐ Cluster 1 - Premium Customer</strong><br>
+                                    <small>High spender, high income. Values quality and exclusive service.</small>
+                                </div>
+                            </div>
+                            <div class="col-12 mb-2">
+                                <div class="alert alert-primary" style="border-left: 4px solid #45B7D1;">
+                                    <strong>📈 Cluster 2 - Growing Spender</strong><br>
+                                    <small>Medium income, increasing spending. Responds well to loyalty programs.</small>
+                                </div>
+                            </div>
+                            <div class="col-12 mb-2">
+                                <div class="alert alert-success" style="border-left: 4px solid #96CEB4;">
+                                    <strong>🛍️ Cluster 3 - Occasional Shopper</strong><br>
+                                    <small>Moderate spending, regular but infrequent purchases.</small>
+                                </div>
+                            </div>
+                            <div class="col-12 mb-2">
+                                <div class="alert alert-warning" style="border-left: 4px solid #FFEAA7;">
+                                    <strong>💎 Cluster 4 - Luxury Enthusiast</strong><br>
+                                    <small>High income, selective spending. Prefers exclusive products.</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <div class="container">
+            <i class="fas fa-graduation-cap"></i> Customer Segmentation Pro<br>
+            <small>Powered by K-Means Clustering | Silhouette Score: 0.55 (Good cluster separation)</small>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Initialize tooltips
+        var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+        var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+            return new bootstrap.Tooltip(tooltipTriggerEl);
+        });
+
+        // Tax Calculator
+        const grossIncomeInput = document.getElementById('grossIncome');
+        const taxRateSelect = document.getElementById('taxRate');
+        const netIncomeDisplay = document.getElementById('netIncome');
+        const netDisplay = document.getElementById('netDisplay');
+        const taxAmountSpan = document.getElementById('taxAmount');
+        const taxProgress = document.getElementById('taxProgress');
+
+        function calculateNetIncome() {
+            let gross = parseFloat(grossIncomeInput.value) || 0;
+            let taxRate = parseFloat(taxRateSelect.value);
+            let tax = gross * (taxRate / 100);
+            let net = gross - tax;
+
+            netIncomeDisplay.value = net.toFixed(2) + ' k$';
+            netDisplay.textContent = net.toFixed(2) + ' k$';
+            taxAmountSpan.textContent = tax.toFixed(2) + ' k$';
+            taxProgress.style.width = taxRate + '%';
+        }
+
+        grossIncomeInput.addEventListener('input', calculateNetIncome);
+        taxRateSelect.addEventListener('change', calculateNetIncome);
+
+        // Validation
+        // Валидация с умными пределами
+function validateForm() {
+    let isValid = true;
+
+    // Возраст (парсим как число)
+    let age = parseFloat(document.getElementById('age').value);
+    if (isNaN(age) || age < 18 || age > 100) {
+        document.getElementById('ageError').textContent = 'Age must be between 18 and 100 years';
+        document.getElementById('age').classList.add('is-invalid');
+        isValid = false;
+    } else {
+        document.getElementById('age').classList.remove('is-invalid');
+    }
+
+    // Доход
+    let income = parseFloat(document.getElementById('grossIncome').value);
+    if (isNaN(income) || income < 0 || income > 500) {
+        document.getElementById('incomeError').textContent = 'Income must be between 0 and 500 k$';
+        document.getElementById('grossIncome').classList.add('is-invalid');
+        isValid = false;
+    } else {
+        document.getElementById('grossIncome').classList.remove('is-invalid');
+    }
+
+    // Траты
+    let spending = parseFloat(document.getElementById('spending').value);
+    if (isNaN(spending) || spending < 1 || spending > 100) {
+        document.getElementById('spendingError').textContent = 'Spending score must be between 1 and 100';
+        document.getElementById('spending').classList.add('is-invalid');
+        isValid = false;
+    } else {
+        document.getElementById('spending').classList.remove('is-invalid');
+    }
+
+    // Сбережения
+    let savings = parseFloat(document.getElementById('savings').value);
+    if (isNaN(savings) || savings < 0 || savings > 500) {
+        document.getElementById('savingsError').textContent = 'Savings must be between 0 and 500 k$';
+        document.getElementById('savings').classList.add('is-invalid');
+        isValid = false;
+    } else {
+        document.getElementById('savings').classList.remove('is-invalid');
+    }
+
+    // Кредитный рейтинг
+    let credit = parseFloat(document.getElementById('credit').value);
+    if (isNaN(credit) || credit < 300 || credit > 850) {
+        document.getElementById('creditError').textContent = 'Credit score must be between 300 and 850';
+        document.getElementById('credit').classList.add('is-invalid');
+        isValid = false;
+    } else {
+        document.getElementById('credit').classList.remove('is-invalid');
+    }
+
+    // Лояльность (парсим как число!)
+    let loyalty = parseFloat(document.getElementById('loyalty').value);
+    if (isNaN(loyalty) || loyalty < 0 || loyalty > age) {
+        document.getElementById('loyaltyError').textContent =
+            `Loyalty cannot exceed age (${age} years)`;
+        document.getElementById('loyalty').classList.add('is-invalid');
+        isValid = false;
+    } else {
+        document.getElementById('loyalty').classList.remove('is-invalid');
+    }
+
+    return isValid;
+}
+
+        // Radar Chart
+        let radarChart;
+
+        function updateRadarChart(clusterDistances) {
+            const ctx = document.getElementById('radarChart').getContext('2d');
+
+            if (radarChart) {
+                radarChart.destroy();
+            }
+
+            radarChart = new Chart(ctx, {
+                type: 'radar',
+                data: {
+                    labels: ['Cluster 0\nBudget', 'Cluster 1\nPremium', 'Cluster 2\nGrowing', 'Cluster 3\nOccasional', 'Cluster 4\nLuxury'],
+                    datasets: [{
+                        label: 'Your Customer',
+                        data: clusterDistances.map(d => 1 / (1 + d)),
+                        backgroundColor: 'rgba(52, 152, 219, 0.2)',
+                        borderColor: '#3498db',
+                        borderWidth: 3,
+                        pointBackgroundColor: '#3498db',
+                        pointBorderColor: '#fff',
+                        pointRadius: 5,
+                        pointHoverRadius: 7
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    scales: {
+                        r: {
+                            beginAtZero: true,
+                            max: 1,
+                            ticks: {
+                                stepSize: 0.2,
+                                callback: function(value) {
+                                    return (value * 100) + '%';
+                                }
+                            },
+                            title: {
+                                display: true,
+                                text: 'Similarity Score'
+                            }
+                        }
+                    },
+                    plugins: {
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return `Similarity: ${(context.raw * 100).toFixed(1)}%`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Form submission
+        document.getElementById('predictionForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            if (!validateForm()) {
+                return;
+            }
+
+            const formData = new FormData(e.target);
+            const submitBtn = document.querySelector('.btn-predict');
+            const originalText = submitBtn.innerHTML;
+
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Analyzing...';
+            submitBtn.disabled = true;
+
+            try {
+                const response = await fetch('/predict', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    updateRadarChart(result.distances);
+
+                    const resultDiv = document.getElementById('result');
+                    const clusterEmojis = {0: '💰', 1: '⭐', 2: '📈', 3: '🛍️', 4: '💎'};
+                    const clusterNames = {
+                        0: 'Budget Conscious Customer',
+                        1: 'Premium Customer',
+                        2: 'Growing Spender',
+                        3: 'Occasional Shopper',
+                        4: 'Luxury Enthusiast'
+                    };
+                    const recommendations = {
+                        0: "Offer discounts, promotions, and budget-friendly options. Focus on value-for-money messaging.",
+                        1: "Offer premium products, personalized service, and exclusive loyalty programs.",
+                        2: "Send personalized offers, bonus points, and accumulation programs to encourage growth.",
+                        3: "Use email marketing with seasonal promotions, reminders, and special coupon codes.",
+                        4: "Offer exclusive products, VIP service, early access to new collections, and luxury experiences."
+                    };
+
+                    // Calculate similarity percentage
+                    let similarityPercent = 70;
+                    if (result.distances && result.distances[result.cluster]) {
+                        similarityPercent = (1 - result.distances[result.cluster] / 5) * 100;
+                        similarityPercent = Math.min(95, Math.max(50, similarityPercent));
+                    }
+
+                    resultDiv.innerHTML = `
+                        <div class="result-card">
+                            <h5><i class="fas fa-chart-line"></i> Analysis Result</h5>
+                            <div class="cluster-badge" style="background-color: ${result.color}; color: white;">
+                                <strong>${clusterEmojis[result.cluster]} Cluster ${result.cluster}</strong>
+                            </div>
+                            <h6 class="mt-3">${clusterNames[result.cluster]}</h6>
+                            <p class="mt-2"><strong>Segment Type:</strong> ${result.label}</p>
+                            <div class="alert alert-success mt-3">
+                                <i class="fas fa-lightbulb"></i> <strong>Marketing Strategy:</strong><br>
+                                ${recommendations[result.cluster]}
+                            </div>
+                            <div class="alert alert-info">
+                                <i class="fas fa-chart-line"></i> <strong>Match Quality:</strong><br>
+                                <div class="progress-custom" style="background: #e0e0e0;">
+                                    <div class="progress-fill" style="width: ${similarityPercent}%; background: ${result.color};"></div>
+                                </div>
+                                <small>Customer is ${similarityPercent.toFixed(1)}% similar to typical ${clusterNames[result.cluster]}</small>
+                            </div>
+                        </div>
+                    `;
+
+                    resultDiv.style.display = 'block';
+                    resultDiv.scrollIntoView({ behavior: 'smooth' });
+                } else {
+                    alert('Error: ' + result.error);
+                }
+            } catch (error) {
+                alert('Prediction error: ' + error);
+            } finally {
+                submitBtn.innerHTML = originalText;
+                submitBtn.disabled = false;
+            }
+        });
+
+        // Initialize
+        updateRadarChart([1, 1, 1, 1, 1]);
+
+        // Real-time validation
+        document.getElementById('age').addEventListener('input', validateForm);
+        document.getElementById('grossIncome').addEventListener('input', validateForm);
+        document.getElementById('spending').addEventListener('input', validateForm);
+        document.getElementById('credit').addEventListener('input', validateForm);
+        document.getElementById('loyalty').addEventListener('input', validateForm);
+    </script>
+</body>
+</html>
